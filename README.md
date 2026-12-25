@@ -11,6 +11,8 @@ Fall 2026/2027. Required: multi-cycle processor. Bonus: five-stage pipelined pro
 | `docs/interfaces.md` | ports and rules that all modules follow | Jibreel |
 | `docs/design.md` | design document of the CPU core | Jibreel |
 | `docs/diagrams/` | draw.io sources and exported images | Jibreel |
+| `docs/waveforms/` | waveform images of the core tests | Jibreel |
+| `docs/discussion_notes.md` | questions and short answers for the discussion | Jibreel |
 | `core_test/` | tests of the CPU core, with logs in `results/` | Jibreel |
 | `tools/` | sets up and checks the simulation tools | |
 

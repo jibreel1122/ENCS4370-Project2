@@ -97,9 +97,7 @@ module tb_core;
     // ---------------------------------- tests ----------------------------------
     initial begin
         errors = 0; checks = 0; reset = 1;
-`ifdef VCD
-        $dumpfile(`VCD); $dumpvars(0, tb_core);
-`endif
+        if ($test$plusargs("vcd")) begin $dumpfile("build/tb_core.vcd"); $dumpvars(0, tb_core); end
 
         // R-type instructions ----------------------------------------------------
         prepare("r_type");

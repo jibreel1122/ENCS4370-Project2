@@ -96,9 +96,7 @@ module tb_hazard;
     // two times "J 0" is in ID while that last instruction moves on to WB.
     initial begin
         errors = 0; reset = 1;
-`ifdef VCD
-        $dumpfile(`VCD); $dumpvars(0, tb_hazard);
-`endif
+        if ($test$plusargs("vcd")) begin $dumpfile("build/tb_hazard.vcd"); $dumpvars(0, tb_hazard); end
         prepare("hazard_forward");
         $readmemb({`DIR, "hazard_forward.bin"}, dut.u_imem.mem, 0, 14);
         run(14, 18, 0, 2, 0);

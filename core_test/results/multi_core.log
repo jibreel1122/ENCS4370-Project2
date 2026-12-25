@@ -210,4 +210,4 @@ Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = tempo
   BNE  -16             R1=0001  PC=ffff  cycles=3
   ADDI R2,R0,2         R2=0002  PC=0000  cycles=4
 RESULT: PASS  (998 checks)
-core_test/tb_core.v:364: $finish called at 7236000 (1ps)
+core_test/tb_core.v:362: $finish called at 7236000 (1ps)

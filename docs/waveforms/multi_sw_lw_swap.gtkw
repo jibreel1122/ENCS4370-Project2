@@ -1,0 +1,40 @@
+[dumpfile] "build/tb_core.vcd"
+[timestart] 1960000
+[size] 1500 560
+[pos] 40 40
+*-14.6633 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 0
+[signals_width] 190
+[sst_expanded] 0
+@28
+tb_core.clk
+@24
+tb_core.dut.u_control.state[3:0]
+@22
+tb_core.dut.PC[15:0]
+@22
+tb_core.dut.u_datapath.IR[15:0]
+@22
+tb_core.dut.u_datapath.A[15:0]
+@22
+tb_core.dut.u_datapath.B[15:0]
+@22
+tb_core.dut.u_datapath.ALUOut[15:0]
+@22
+tb_core.dut.u_datapath.MDR[15:0]
+@28
+tb_core.dut.PCWrite
+@28
+tb_core.dut.IRWrite
+@28
+tb_core.dut.RegWrite
+@22
+tb_core.dut.u_datapath.RW[2:0]
+@22
+tb_core.dut.u_datapath.BusW[15:0]
+@28
+tb_core.dut.MemWrite
+@28
+tb_core.InstrDone
+[pattern_trace] 1
+[pattern_trace] 0

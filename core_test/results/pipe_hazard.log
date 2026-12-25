@@ -139,4 +139,4 @@ cycle  IF  ID  EX MEM  WB   operand A,B from
 9 instructions, 15 cycles, 2 stalls, 2 jumps in ID, 0 taken branches or JR in EX
 
 RESULT: PASS  (6 hazard programs)
-core_test/tb_hazard.v:131: $finish called at 1296000 (1ps)
+core_test/tb_hazard.v:129: $finish called at 1296000 (1ps)
