@@ -1,0 +1,123 @@
+Command: iverilog -g2001 -Wall -Wno-timescale  -I rtl -s tb_core -o build/tb_core.vvp core_test/tb_core.v rtl/cpu.v rtl/control.v rtl/datapath.v core_test/temp_modules/alu.v core_test/temp_modules/reg_file.v core_test/temp_modules/extend.v core_test/temp_modules/imem.v core_test/temp_modules/dmem.v && vvp -n build/tb_core.vvp
+Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = temporary stand-in, imem = temporary stand-in, dmem = temporary stand-in
+
+--- r_type
+  ADDI R1,R0,12        R1=000c  PC=0001  cycles=4
+  ADDI R2,R0,10        R2=000a  PC=0002  cycles=4
+  ADD  R3,R1,R2        R3=0016  PC=0003  cycles=4
+  SUB  R3,R1,R2        R3=0002  PC=0004  cycles=4
+  SUB  R3,R2,R1        R3=fffe  PC=0005  cycles=4
+  AND  R3,R1,R2        R3=0008  PC=0006  cycles=4
+  OR   R3,R1,R2        R3=000e  PC=0007  cycles=4
+  XOR  R3,R1,R2        R3=0006  PC=0008  cycles=4
+  NOR  R3,R1,R2        R3=fff1  PC=0009  cycles=4
+  ADDI R4,R0,-1        R4=ffff  PC=000a  cycles=4
+  ADDI R5,R0,15        R5=000f  PC=000b  cycles=4
+  SLL  by 15           R3=8000  PC=000c  cycles=4
+  ADD  8000+8000       R3=0000  PC=000d  cycles=4
+  SRL  by 15           R3=0001  PC=000e  cycles=4
+  ADDI R5,R5,1         R5=0010  PC=000f  cycles=4
+  SLL  by 16 -> 0      R3=ffff  PC=0010  cycles=4
+  ADDI R5,R5,3         R5=0013  PC=0011  cycles=4
+  SLL  by 19 -> 3      R3=fff8  PC=0012  cycles=4
+  SRL  by 19 -> 3      R3=1fff  PC=0013  cycles=4
+  CLR  R3              R3=0000  PC=0014  cycles=4
+  MOVZ true            R3=000c  PC=0015  cycles=4
+  MOVZ false           R3=000c  PC=0016  cycles=4
+  MOVZ false Rd=Rt     R5=0013  PC=0017  cycles=4
+  MOVZ to R0           R0=0000  PC=0018  cycles=4
+  ADD  to R0           R0=0000  PC=0019  cycles=4
+  ADDI to R0           R0=0000  PC=001a  cycles=4
+  ADD  R6,R0,R0        R6=0000  PC=001b  cycles=4
+  J    0               R0=0000  PC=001b  cycles=2
+--- immediate
+  ADDI R1,R0,15        R1=000f  PC=0001  cycles=4
+  ADDI R1,R0,-16       R1=fff0  PC=0002  cycles=4
+  ADDI R1,R1,15        R1=ffff  PC=0003  cycles=4
+  ANDI R2,R1,31        R2=001f  PC=0004  cycles=4
+  ANDI R2,R1,16        R2=0010  PC=0005  cycles=4
+  ORI  R3,R0,31        R3=001f  PC=0006  cycles=4
+  ORI  R3,R0,16        R3=0010  PC=0007  cycles=4
+  ORI  R3,R3,5         R3=0015  PC=0008  cycles=4
+  ADDI R1,R1,1         R1=0000  PC=0009  cycles=4
+--- memory
+  ADDI R1,R0,15        R1=000f  PC=0001  cycles=4
+  ADDI R1,R1,1         R1=0010  PC=0002  cycles=4
+  LW   R2,0(R1)        R2=ff7f  PC=0003  cycles=5
+  LW   R3,15(R1)       R3=2222  PC=0004  cycles=5
+  LW   R4,-16(R1)      R4=1111  PC=0005  cycles=5
+  LW   R4,-1(R0)       R4=3333  PC=0006  cycles=5
+  LB   positive        R5=007f  PC=0007  cycles=5
+  LB   negative        R5=ff80  PC=0008  cycles=5
+  SW   R3,1(R1)        R3=2222  PC=0009  cycles=4
+  mem[0011] = 2222
+  SW   R4,-2(R1)       R4=3333  PC=000a  cycles=4
+  mem[000e] = 3333
+  LW   R6,1(R1)        R6=2222  PC=000b  cycles=5
+  SWAP R6,0(R1)        R6=ff7f  PC=000c  cycles=5
+  mem[0010] = 2222
+  LW   R2,0(R1)        R2=2222  PC=000d  cycles=5
+  SWAP R1,1(R1)        R1=2222  PC=000e  cycles=5
+  mem[0011] = 0010
+  LW   R3,2(R0)        R3=0000  PC=000f  cycles=5
+  ADDI R3,R0,14        R3=000e  PC=0010  cycles=4
+  SWAP R0,0(R3)        R0=0000  PC=0011  cycles=5
+  mem[000e] = 0000
+  LW   R0,4(R0)        R0=0000  PC=0012  cycles=5
+  LW   R3,3(R3)        R3=0010  PC=0013  cycles=5
+  mem[0004] = 1280
+--- control_flow
+  ADDI R1,R0,3         R1=0003  PC=0001  cycles=4
+  ADDI R2,R0,3         R2=0003  PC=0002  cycles=4
+  BEQ  taken           R6=0000  PC=0004  cycles=3
+  BNE  not taken       R6=0000  PC=0005  cycles=3
+  BEQ  not taken       R6=0000  PC=0006  cycles=3
+  ADDI R3,R3,2         R3=0002  PC=0007  cycles=4
+  ADDI R1,R1,-1        R1=0002  PC=0008  cycles=4
+  BNE  taken back      R6=0000  PC=0006  cycles=3
+  ADDI R3,R3,2         R3=0004  PC=0007  cycles=4
+  ADDI R1,R1,-1        R1=0001  PC=0008  cycles=4
+  BNE  taken back      R6=0000  PC=0006  cycles=3
+  ADDI R3,R3,2         R3=0006  PC=0007  cycles=4
+  ADDI R1,R1,-1        R1=0000  PC=0008  cycles=4
+  BNE  not taken       R6=0000  PC=0009  cycles=3
+  J    forward         R6=0000  PC=000d  cycles=2
+  JAL  backward        R7=000e  PC=000b  cycles=2
+  ADDI R4,R4,5         R4=0005  PC=000c  cycles=4
+  JR   R7              R7=000e  PC=000e  cycles=3
+  JAL  backward        R7=000f  PC=000b  cycles=2
+  ADDI R4,R4,5         R4=000a  PC=000c  cycles=4
+  JR   R7              R7=000f  PC=000f  cycles=3
+  ADDI R5,R0,1         R5=0001  PC=0010  cycles=4
+  J    0               R6=0000  PC=0010  cycles=2
+  J    0               R6=0000  PC=0010  cycles=2
+--- encoding
+  ADDI R1,R0,5         R1=0005  PC=0001  cycles=4
+  ADDI R2,R0,7         R2=0007  PC=0002  cycles=4
+  ADDI R4,R0,2         R4=0002  PC=0003  cycles=4
+  ADDI R4,R4,-1        R4=0001  PC=0004  cycles=4
+  6B28 ADD             R3=000c  PC=0005  cycles=4
+  5E43 LW              R6=5a5a  PC=0006  cycles=5
+  FC1D BNE taken       R4=0001  PC=0003  cycles=3
+  ADDI R4,R4,-1        R4=0000  PC=0004  cycles=4
+  6B28 ADD             R3=000c  PC=0005  cycles=4
+  5E43 LW              R6=5a5a  PC=0006  cycles=5
+  FC1D BNE not         R4=0000  PC=0007  cycles=3
+  8D1C ADDI            R5=fffc  PC=0008  cycles=4
+  080C JAL             R7=0009  PC=0014  cycles=2
+  J    0               R1=0005  PC=0014  cycles=2
+--- unused_opcodes
+  ADDI R1,R0,9         R1=0009  PC=0001  cycles=4
+  unused opcode        R1=0009  PC=0002  cycles=2
+  unused opcode        R1=0009  PC=0003  cycles=2
+  unused opcode        R1=0009  PC=0004  cycles=2
+  unused opcode        R1=0009  PC=0005  cycles=2
+  unused opcode        R1=0009  PC=0006  cycles=2
+  unused opcode        R1=0009  PC=0007  cycles=2
+  unused opcode        R1=0009  PC=0008  cycles=2
+  unused opcode        R1=0009  PC=0009  cycles=2
+  unused opcode        R1=0009  PC=000a  cycles=2
+  unused opcode        R1=0009  PC=000b  cycles=2
+  ADDI R2,R1,1         R2=000a  PC=000c  cycles=4
+RESULT: PASS  (693 checks)
+core_test/tb_core.v:251: $finish called at 4156000 (1ps)

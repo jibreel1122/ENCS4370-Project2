@@ -11,6 +11,6 @@ if (($env:PATH -split ';') -notcontains (Join-Path $env:OSS_CAD_SUITE 'bin')) {
     $env:YOSYSHQ_ROOT = $env:OSS_CAD_SUITE
     . $suiteEnv
     $env:PATH = (Join-Path $env:GRAPHVIZ_HOME 'bin') + ';' + $env:PATH
-    # Without this, Verilator looks for its library files in a path that does not exist on Windows.
-    $env:VERILATOR_ROOT = (Join-Path $env:OSS_CAD_SUITE 'share\verilator').Replace('\', '/')
 }
+# Without this, Verilator looks for its library files in a path that does not exist on Windows.
+$env:VERILATOR_ROOT = (Join-Path $env:OSS_CAD_SUITE 'share\verilator').Replace('\', '/')
