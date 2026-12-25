@@ -1,34 +1,41 @@
-# Active-HDL macro: compiles both CPUs, runs the directed tests and shows the waveforms.
-# NOT YET TESTED in Active-HDL (see README.md in this folder).
-# Set root to the project folder, use / and no spaces in the path, then in the console:  do <root>/core_test/activehdl/run.do
+# Active-HDL macro: compiles both CPUs and runs the five testbenches of the core.
+# Start it with  .\core_test\activehdl\run.ps1  (it sets PROJECT_ROOT and MODULES).
 
-set root C:/ENCS4370-Project2
-set mods $root/core_test/temp_modules
+design create core_sim "$PROJECT_ROOT/build/activehdl"
+design open "$PROJECT_ROOT/build/activehdl/core_sim/core_sim.adf"
+cd "$PROJECT_ROOT"
+transcript to build/activehdl/console.log
 
-design create -a core_sim $root/build
-cd $root
-
-# Change $mods to $root/rtl when the real modules are there.
-alog -v2k -dbg -incdir $root/rtl $mods/alu.v $mods/reg_file.v $mods/extend.v $mods/imem.v $mods/dmem.v
-alog -v2k -dbg -incdir $root/rtl $root/rtl/control.v $root/rtl/datapath.v $root/rtl/cpu.v $root/core_test/tb_core.v
+# MODULES is rtl, or core_test/temp_modules while the real modules are missing.
+echo MODULES $MODULES
+alog -v2k -dbg -incdir rtl $MODULES/alu.v $MODULES/reg_file.v $MODULES/extend.v $MODULES/imem.v $MODULES/dmem.v
 
 # Multi-cycle CPU
+alog -v2k -dbg -incdir rtl rtl/control.v rtl/datapath.v rtl/cpu.v
+alog -v2k -dbg -incdir rtl core_test/tb_control.v core_test/tb_core.v
+echo TEST multi_control
+asim +access +r tb_control
+run -all
+endsim
+echo TEST multi_core
 asim +access +r tb_core
-wave
-wave /tb_core/clk /tb_core/reset /tb_core/PCOut /tb_core/InstrDone
-wave /tb_core/dut/u_control/state
-wave /tb_core/dut/u_datapath/IR /tb_core/dut/u_datapath/A /tb_core/dut/u_datapath/B
-wave /tb_core/dut/u_datapath/ALUOut /tb_core/dut/u_datapath/MDR /tb_core/dut/u_datapath/BusW
-wave /tb_core/dut/RegWrite /tb_core/dut/MemWrite /tb_core/dut/PCWrite
 run -all
 endsim
 
 # Pipelined CPU (bonus)
-alog -v2k -dbg -incdir $root/rtl $root/rtl/pipeline/pipe_control.v $root/rtl/pipeline/pipe_hazard.v $root/rtl/pipeline/pipe_datapath.v $root/rtl/pipeline/pipe_cpu.v
-alog -v2k -dbg -incdir $root/rtl +define+PIPELINE $root/core_test/tb_hazard.v
-asim +access +r tb_hazard
-wave
-wave /tb_hazard/clk /tb_hazard/reset /tb_hazard/PCOut /tb_hazard/InstrDone
-wave /tb_hazard/dut/u_datapath/*
+alog -v2k -dbg -incdir rtl rtl/pipeline/pipe_control.v rtl/pipeline/pipe_hazard.v rtl/pipeline/pipe_datapath.v rtl/pipeline/pipe_cpu.v
+alog -v2k -dbg -incdir rtl +define+PIPELINE core_test/tb_pipe_logic.v core_test/tb_core.v core_test/tb_hazard.v
+echo TEST pipe_logic
+asim +access +r tb_pipe_logic
 run -all
 endsim
+echo TEST pipe_core
+asim +access +r tb_core
+run -all
+endsim
+echo TEST pipe_hazard
+asim +access +r tb_hazard
+run -all
+endsim
+echo MACRO FINISHED
+transcript to -off

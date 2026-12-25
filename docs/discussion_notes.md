@@ -74,4 +74,8 @@ Short answers to likely questions. Details and tables are in [design.md](design.
 
 **How do you know it works?** Four different checks: directed programs with expected values, a cycle-by-cycle pipeline table, the control equations against the RTL, and random programs against a model written from the specification. We also put 51 faults into copies of the design, and the tests caught all of them.
 
-**What is not finished?** The results use temporary stand-ins for the ALU, register file, extension unit and memories. The final regression must be repeated with Sadeel's and Waleed's modules, and in Active-HDL.
+**Which simulators did you use?** Active-HDL 17 Student Edition and Icarus Verilog. The five testbenches print exactly the same lines in both. The random programs and the fault check ran only in Icarus, because they need hundreds of simulations started from a script.
+
+**What are the small red marks on Kill1 and Kill2 in the branch waveform?** Active-HDL marks a zero-width glitch in red. At 625 ns a BEQ that is not taken enters EX: `EX_Beq` is already 1 while the ALU's `Zero` still has its old value. The logic settles at the same simulation time, long before the next clock edge, so no register sees it.
+
+**What is not finished?** The results use temporary stand-ins for the ALU, register file, extension unit and memories. The final regression must be repeated with Sadeel's and Waleed's modules, in Icarus and in Active-HDL.

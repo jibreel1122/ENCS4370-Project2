@@ -12,5 +12,6 @@ unit tests (Sadeel) or its final test programs and regression (Waleed).
 | `tb_pipe_logic.v` | pipeline only: compares the control and hazard equations with the RTL |
 | `tb_trace.v`, `random_check.py` | random programs compared with an instruction-set model written from the specification |
 | `fault_check.py` | puts 51 faults, one at a time, into a copy of the RTL and checks that the tests notice each one (takes about one minute) |
+| `activehdl/` | runs the five testbenches and shows the waveforms in Active-HDL |
 | `asm.py`, `programs/` | small assembler, sources (`.asm`) and machine code (`.bin`) |
 | `temp_modules/` | temporary stand-ins for the teammates' modules, used only while the real file is missing from `rtl/` |

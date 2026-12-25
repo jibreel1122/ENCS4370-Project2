@@ -413,19 +413,13 @@ On the multi-cycle CPU the testbench checks the register result, the next PC and
 
 **Fault check** (run separately with `python core_test/fault_check.py`). It puts one fault at a time into a copy of the RTL. The tests detected 51 of 51 faults (`results/fault_check.log`), so they do fail when the design is wrong.
 
+**Active-HDL.** The five testbenches (`tb_control`, `tb_core` on both CPUs, `tb_pipe_logic`, `tb_hazard`) were also run in Active-HDL 17 Student Edition with `core_test/activehdl/run.do`. All pass, and all 620 lines that they print (register values, PC, cycle counts, pipeline stages) are the same as in Icarus Verilog (`results/activehdl.log`).
+
 **Instructions verified on both CPUs with the temporary modules:** ADD, SUB, AND, OR, XOR, NOR, SLL, SRL, CLR, JR, MOVZ, ADDI, ANDI, ORI, LW, LB, SW, SWAP, BEQ, BNE, J, JAL (22 of 22).
 
 ## Waveforms
 
-These images were taken in GTKWave from the Icarus simulation of `tb_core` and `tb_hazard`. They are not Active-HDL screenshots (see Limitations). To open one again, run the tests once, load the tools and start GTKWave from the project folder:
-
-```powershell
-. .\tools\env.ps1
-vvp build/tb_core.vvp +vcd
-gtkwave docs/waveforms/multi_sw_lw_swap.gtkw
-```
-
-For the two pipeline images use `build/tb_hazard-DPIPELINE.vvp`.
+These images are from Active-HDL 17 Student Edition (`tb_core` and `tb_hazard`). To see them again, run `.\core_test\activehdl\run.ps1 waves_multi` or `waves_pipe`. All values are in hexadecimal, so state A is state 10 and state B is state 11.
 
 **Multi-cycle: SW, LW and SWAP** (`memory` program, instructions 9 to 11). `SW R4, -2(R1)` writes B = 3333 to address 000E in state 5. `LW R6, 1(R1)` writes MDR = 2222 to R6 in state 4. `SWAP R6, 0(R1)` has `RegWrite` and `MemWrite` active together in state 10: FF7F goes to R6 and 2222 goes to address 0010.
 
@@ -439,7 +433,7 @@ For the two pipeline images use `build/tb_hazard-DPIPELINE.vvp`.
 
 ![Pipeline load-use stall](waveforms/pipe_load_use.png)
 
-**Pipeline: taken branches** (`hazard_branch` program). At 555 ns the taken `BEQ` is in EX, so `Kill1` = `Kill2` = 1. IF/ID and ID/EX are then empty and PC becomes 0005. At 595 ns the same happens for `BNE` while `JAL` is in ID: the jump is cancelled and PC becomes 0009.
+**Pipeline: taken branches** (`hazard_branch` program). At 555 ns the taken `BEQ` is in EX, so `Kill1` = `Kill2` = 1. IF/ID and ID/EX are then empty and PC becomes 0005. At 595 ns the same happens for `BNE` while `JAL` is in ID: the jump is cancelled and PC becomes 0009. The small red marks at 625 ns are zero-width glitches: a branch that is not taken enters EX and the logic settles at the same simulation time, before any clock edge.
 
 ![Pipeline taken branches](waveforms/pipe_branch_flush.png)
 
@@ -448,7 +442,7 @@ For the two pipeline images use `build/tb_hazard-DPIPELINE.vvp`.
 - These results use temporary versions of `alu`, `reg_file`, `extend`, `imem` and `dmem` (`core_test/temp_modules`). The final regression must be repeated with Sadeel's and Waleed's modules.
 - Waleed's `tb_cpu.v`, final assembly programs, coverage checklist and waveforms are not part of this document.
 - The design was simulated and checked with a lint tool, which also reports unintended latches. It was not run on an FPGA and no clock frequency was measured.
-- **Active-HDL was not used for these results.** The installed Student Edition has expired. The simulations were run in Icarus Verilog, and Verilator was used for lint. `core_test/activehdl` holds a macro for the current edition; it has not been run yet.
+- The random programs and the fault check ran only in Icarus Verilog, because the Active-HDL Student Edition simulates only inside its window.
 
 ## References
 
