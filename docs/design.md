@@ -59,6 +59,31 @@ A, B, ALUOut and MDR need no write enable: each value is used in the cycle right
 | `ALUSrcB`: ALU operand B | B | immediate | constant 1 |
 | `MemtoReg`: write-back data | ALUOut | MDR | sign_ext(MDR[7:0]) |
 
+### Register transfers
+
+`←` takes effect at the clock edge that ends the cycle. All instructions start with the same two cycles.
+
+| State | Used by | Register transfers |
+|---|---|---|
+| FETCH | all | IR ← IMem[PC]; ALUOut ← PC + 1 |
+| DECODE | all | A ← Reg[IR[7:5]]; B ← Reg[Rt]; ALUOut ← PC + sign_ext(Imm5) |
+| | all except J, JAL | PC ← ALUOut (PC + 1) |
+| | J, JAL | PC ← PC + sign_ext(Off11) |
+| | JAL | R7 ← ALUOut (PC + 1) |
+| EXEC_R | R-type except JR | ALUOut ← A op B |
+| EXEC_I | ADDI, ANDI, ORI | ALUOut ← A op immediate |
+| ALU_WB | R-type except JR; ADDI, ANDI, ORI | Reg[IR[10:8]] ← ALUOut (MOVZ: only if B = 0) |
+| ADDR | LW, LB, SW, SWAP | ALUOut ← A + sign_ext(Imm5) |
+| MEM_READ | LW, LB, SWAP | MDR ← DMem[ALUOut]; ALUOut keeps the address |
+| LOAD_WB | LW | Reg[Rt] ← MDR |
+| | LB | Reg[Rt] ← sign_ext(MDR[7:0]) |
+| MEM_WRITE | SW | DMem[ALUOut] ← B |
+| SWAP_WB | SWAP | DMem[ALUOut] ← B; Reg[Rt] ← MDR |
+| BRANCH | BEQ, BNE | if the condition is true: PC ← ALUOut (branch target) |
+| JR_PC | JR | PC ← A |
+
+In DECODE the sum PC + sign_ext(Imm5) is only useful for BEQ and BNE, which read it from ALUOut in BRANCH. For J and JAL the immediate is Off11, and the sum goes directly to the PC.
+
 ## 1.3 Control signals
 
 | Signal | Bits | Effect |
@@ -294,6 +319,8 @@ RegWrite    = RTYPE + ITYPE + LW + LB + SWAP + JAL
 
 RTYPE, ITYPE, MEM, BR and JUMP are the opcode groups of section 1.4.
 
+![Main control of the pipeline](diagrams/pipeline_control.png)
+
 ## 2.3 Data hazards
 
 **Forwarding.** Two 4-input multiplexers in ID choose the newest value of each operand: from EX, MEM, WB or the register file. If several stages write the same register, the youngest instruction (EX first) wins. R0 is never forwarded. Forwarding from WB is needed because the register file is written at the end of the cycle.
@@ -339,7 +366,7 @@ EXA means that the instruction in EX writes the register read as RA: `EX_RegWrit
 
 ![Pipeline timing](diagrams/pipeline_timing.png)
 
-Clock cycles of a program = instructions + 4 + load-use stalls + jumps (J, JAL) + 2 × (taken branches and JR), where the jumps and branches before the last counted instruction are included. `random_check.py` compares this formula with the simulated cycle count of every random program.
+Clock cycles of a program = instructions + 4 + load-use stalls + jumps (J, JAL) + 2 × (taken branches and JR), counting only jumps and branches before the last counted instruction. Example: `hazard_load_use` runs 16 instructions with 5 stalls and ends at its first `J 0`, so it needs 16 + 4 + 5 = 25 cycles. (The log also lists the jumps of the final `J 0` loop, which come after the last counted instruction.) `random_check.py` compares this formula with the simulated cycle count of every random program.
 
 ## 2.6 Design decisions
 
@@ -365,7 +392,7 @@ Run all tests with `.\core_test\run_tests.ps1`. Every log starts with the comman
 | `pipe_hazard` | stages, stalls and cancelled instructions in every cycle | PASS (6 hazard programs) |
 | `pipe_random` | the same random programs on the pipelined CPU | PASS 100 random programs, 120000 instructions, CPI 1.52 |
 
-The random programs fill the whole instruction memory. An independent model in `random_check.py`, written from the specification, predicts every register write, memory write, next PC and the number of cycles. The CPI values show the gain of the pipeline on these programs, in which 34% of the executed instructions are branches or jumps.
+The random programs fill the whole instruction memory. An independent model in `random_check.py`, written from the specification, predicts every register write and memory write in order, and the total number of cycles. All of these are compared on both CPUs. The PC after each instruction is compared on the multi-cycle CPU only, because the pipeline overlaps instructions. The CPI values show the gain of the pipeline on these programs, in which 34% of the executed instructions are branches or jumps.
 
 **Test programs of the core** (`core_test/programs`):
 
@@ -380,9 +407,9 @@ The random programs fill the whole instruction memory. An independent model in `
 | `unused_opcodes` | the ten undefined opcodes change nothing |
 | `hazard_*` | six programs: forwarding, load-use, branch, jump, MOVZ and SWAP |
 
-The testbench checks the register result, the next PC and the cycle count of every executed instruction (PC and cycles on the multi-cycle CPU). The expected value of each instruction is written next to it in the `.asm` file.
+On the multi-cycle CPU the testbench checks the register result, the next PC and the cycle count of every executed instruction. On the pipelined CPU it checks the register results and the final memory, and `tb_hazard` checks the cycles. The expected value of each instruction is written next to it in the `.asm` file.
 
-**Fault check.** `core_test/fault_check.py` puts one fault at a time into a copy of the RTL. The tests detected 47 of 47 faults (`results/fault_check.log`), so they do fail when the design is wrong.
+**Fault check** (run separately with `python core_test/fault_check.py`). It puts one fault at a time into a copy of the RTL. The tests detected 47 of 47 faults (`results/fault_check.log`), so they do fail when the design is wrong.
 
 **Instructions verified on both CPUs with the temporary modules:** ADD, SUB, AND, OR, XOR, NOR, SLL, SRL, CLR, JR, MOVZ, ADDI, ANDI, ORI, LW, LB, SW, SWAP, BEQ, BNE, J, JAL (22 of 22).
 
@@ -418,7 +445,7 @@ For the two pipeline images use `build/tb_hazard-DPIPELINE.vvp`.
 
 - These results use temporary versions of `alu`, `reg_file`, `extend`, `imem` and `dmem` (`core_test/temp_modules`). The final regression must be repeated with Sadeel's and Waleed's modules.
 - Waleed's `tb_cpu.v`, final assembly programs, coverage checklist and waveforms are not part of this document.
-- The design was simulated, checked by a lint tool and checked for latches. It was not run on an FPGA and no clock frequency was measured.
+- The design was simulated and checked with a lint tool, which also reports unintended latches. It was not run on an FPGA and no clock frequency was measured.
 - **Active-HDL was not used for these results.** The installed Student Edition has expired. The simulations were run in Icarus Verilog, and Verilator was used for lint. `core_test/activehdl` holds a macro for the current edition; it has not been run yet.
 
 ## References

@@ -18,7 +18,14 @@ Fall 2026/2027. Required: multi-cycle processor. Bonus: five-stage pipelined pro
 
 ## Status
 
-The CPU core (both versions) is finished and tested with **temporary stand-ins** for the five missing modules (`core_test/temp_modules`). The final integration and regression are **not done**: they need the real modules, Waleed's `tb_cpu.v` and the final test programs.
+The CPU core (both versions) is finished and tested with **temporary stand-ins** for the five missing modules (`core_test/temp_modules`). The final integration and regression are **not done**.
+
+Still needed for the submission:
+
+- `alu.v`, `reg_file.v`, `extend.v` with their testbenches and report part (Sadeel)
+- `imem.v`, `dmem.v`, `tb_mem.v`, `tb_cpu.v`, final programs, expected outputs, coverage checklist and waveforms (Waleed)
+- the final regression with these files, and a run in Active-HDL (see `core_test/activehdl/README.md`)
+- the final report (Sections 7.1 and 7.2) with the actual contribution of each member, and the ZIP file
 
 ## Run the core tests
 
@@ -28,4 +35,4 @@ In PowerShell, from the project folder:
 .\core_test\run_tests.ps1
 ```
 
-When a teammate's file is added to `rtl/`, the script uses it instead of the stand-in. The first line of the output and of every log shows which modules were used.
+When a teammate's file is added to `rtl/`, the script uses it instead of the stand-in. The start of the output and of every log shows which modules were used.

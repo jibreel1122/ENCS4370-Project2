@@ -115,7 +115,13 @@ These paths are stable for both processors (`dut` is the instance name in the te
 | Instruction memory word | `dut.u_imem.mem[address]` |
 | Instruction completion | `dut.InstrDone` |
 
-**When to check.** Registers, data memory and PC change on the rising edge that ends the cycle in which `InstrDone` is 1. Check them just after that edge, for example `@(posedge clk); #1;`.
+**When to check.** Check just after the rising edge that ends the cycle in which `InstrDone` is 1, for example `@(posedge clk); #1;`.
+
+| Item | `cpu` | `pipe_cpu` |
+|---|---|---|
+| Registers | results of this instruction and all earlier ones | the same |
+| Data memory | results of this instruction and all earlier ones | may already contain the store of the next instruction, which is one stage ahead |
+| `PCOut` | address of the next instruction (it can change earlier, during the instruction) | address being fetched, not the next instruction to finish |
 
 **Running a program.**
 1. Hold `reset = 1`, load the program (and data, if any), and wait for at least one rising edge.
