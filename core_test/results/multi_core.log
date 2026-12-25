@@ -202,5 +202,12 @@ Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = tempo
   SWAP R4,2(R4)        R4=cccc  PC=0008  cycles=5
   mem[000c] = 000a
   ADD  R5,R4,R0        R5=cccc  PC=0009  cycles=4
-RESULT: PASS  (974 checks)
-core_test/tb_core.v:348: $finish called at 7026000 (1ps)
+--- offset_limits
+  J    +1023           R0=0000  PC=03ff  cycles=2
+  BEQ  +15             R0=0000  PC=040e  cycles=3
+  ADDI R1,R0,1         R1=0001  PC=040f  cycles=4
+  JAL  -1024           R7=0410  PC=000f  cycles=2
+  BNE  -16             R1=0001  PC=ffff  cycles=3
+  ADDI R2,R0,2         R2=0002  PC=0000  cycles=4
+RESULT: PASS  (998 checks)
+core_test/tb_core.v:364: $finish called at 7236000 (1ps)

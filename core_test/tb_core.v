@@ -335,6 +335,22 @@ module tb_core;
         step("SWAP R4,2(R4)",   4, 16'hCCCC,  8, 5);   check_mem(12, 16'h000A);
         step("ADD  R5,R4,R0",   5, 16'hCCCC,  9, 4);
 
+        // Largest and smallest offsets, placed at the addresses they reach ------------------------
+        prepare("offset_limits");
+        dut.u_imem.mem[0]        = 16'hCBFF;           //    0: J    +1023     -> 1023
+        dut.u_imem.mem[1023]     = 16'h600F;           // 1023: BEQ  R0,R0,+15 -> 1038
+        dut.u_imem.mem[1038]     = 16'h8901;           // 1038: ADDI R1,R0,1
+        dut.u_imem.mem[1039]     = 16'h0C00;           // 1039: JAL  -1024     -> 15, R7 = 1040
+        dut.u_imem.mem[15]       = 16'hF910;           //   15: BNE  R1,R0,-16 -> FFFF (16-bit PC)
+        dut.u_imem.mem[16'hFFFF] = 16'h8A02;           // FFFF: ADDI R2,R0,2
+        start;
+        step("J    +1023",      0, 16'h0000, 1023, 2);
+        step("BEQ  +15",        0, 16'h0000, 1038, 3);
+        step("ADDI R1,R0,1",    1, 16'h0001, 1039, 4);
+        step("JAL  -1024",      7, 16'd1040,   15, 2);
+        step("BNE  -16",        1, 16'h0001, 16'hFFFF, 3);
+        step("ADDI R2,R0,2",    2, 16'h0002,    0, 4);
+
         // Reset in the middle of a program ----------------------------------------
         program_name = "reset";
         repeat (3) @(posedge clk);
