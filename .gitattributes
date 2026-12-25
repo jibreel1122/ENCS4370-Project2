@@ -1,0 +1,9 @@
+* text=auto
+*.v      text
+*.vh     text
+*.asm    text
+*.hex    text eol=lf
+*.mem    text eol=lf
+*.pdf    binary
+*.docx   binary
+*.png    binary

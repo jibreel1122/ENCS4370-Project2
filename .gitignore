@@ -1,0 +1,18 @@
+# Simulation and synthesis output
+build/
+*.vvp
+*.vcd
+*.fst
+obj_dir/
+
+# Active-HDL / Quartus working files
+work/
+*.asdb
+library.cfg
+db/
+incremental_db/
+
+# Python, Office and editor temporaries
+__pycache__/
+~$*
+.vscode/
