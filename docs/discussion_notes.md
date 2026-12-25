@@ -42,6 +42,8 @@ Short answers to likely questions. Details and tables are in [design.md](design.
 
 **What does an unused opcode do?** Nothing. It takes 2 cycles and the CPU continues at PC + 1. This is our choice; the specification does not define it.
 
+**What does `reset` do?** At the rising edge it clears the PC, the registers and the FSM state. It does not clear data memory, but it blocks a store: `dmem` gets `MemWrite` AND NOT `reset`. Without this gate, a store in its memory cycle would still write at the reset edge.
+
 ## Pipelined processor
 
 **Is it faster?** On our random programs it needs 1.52 cycles per instruction, against 3.77 for the multi-cycle CPU. We did not measure the clock period, so we make no claim about real speed.
@@ -70,6 +72,6 @@ Short answers to likely questions. Details and tables are in [design.md](design.
 
 ## Verification
 
-**How do you know it works?** Four different checks: directed programs with expected values, a cycle-by-cycle pipeline table, the control equations against the RTL, and random programs against a model written from the specification. We also put 47 faults into copies of the design, and the tests caught all of them.
+**How do you know it works?** Four different checks: directed programs with expected values, a cycle-by-cycle pipeline table, the control equations against the RTL, and random programs against a model written from the specification. We also put 51 faults into copies of the design, and the tests caught all of them.
 
 **What is not finished?** The results use temporary stand-ins for the ALU, register file, extension unit and memories. The final regression must be repeated with Sadeel's and Waleed's modules, and in Active-HDL.

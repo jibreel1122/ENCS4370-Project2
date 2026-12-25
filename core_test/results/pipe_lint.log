@@ -3,5 +3,5 @@ Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = tempo
 
 - V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-690-g1465346c9 (mod)
 - Verilator: Built from 0.267 MB sources in 11 modules, into 0.069 MB in 3 C++ files needing 0.000 MB
-- Verilator: Walltime 0.034 s (elab=0.003, cvt=0.012, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.402 MB
+- Verilator: Walltime 0.037 s (elab=0.006, cvt=0.013, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.523 MB
 RESULT: PASS

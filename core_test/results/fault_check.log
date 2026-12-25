@@ -45,5 +45,9 @@ pipe_datapath.v   assign Target = IFID_PC + Imm                     -> assign Ta
 pipe_datapath.v   2'd2: A = MEM_Data                                -> 2'd2: A = EXMEM_Result                        tb_core, tb_hazard, random
 pipe_datapath.v   2'd2: NextPC = IDEX_A                             -> 2'd2: NextPC = BusA                           tb_core, tb_hazard, random
 pipe_datapath.v   end else if (!Stall) begin                        -> end else begin                                tb_core, tb_hazard, random
-47 faults, 47 detected
+cpu.v             (MemWrite & ~reset)                               -> (MemWrite)                                    tb_core
+cpu.v             (MemWrite & ~reset)                               -> (MemWrite & ~reset & (ALUOut != 16'hFFFF))    tb_core, random
+pipe_cpu.v        (MEM_MemWrite & ~reset)                           -> (MEM_MemWrite)                                tb_core
+pipe_cpu.v        (MEM_MemWrite & ~reset)                           -> (MEM_MemWrite & ~reset & (DataAddress != 16'  tb_core, random
+51 faults, 51 detected
 RESULT: PASS

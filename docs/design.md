@@ -41,7 +41,7 @@ This document covers the CPU core: datapath, control, integration and pipeline. 
 | A, B | operands read from the register file; loaded in every cycle |
 | ALU | 8 operations on 16-bit operands; `Zero` = 1 when the result is 0 |
 | ALUOut | ALU result of the previous cycle; loaded in every cycle |
-| Data memory | combinational read at address ALUOut; writes B at the clock edge when `MemWrite` = 1 |
+| Data memory | combinational read at address ALUOut; writes B at the clock edge when `MemWrite` = 1 and `reset` = 0 |
 | MDR | word read from data memory; loaded in every cycle |
 | `= 0 ?` | `BZero` = 1 when B is 0; the condition of MOVZ |
 
@@ -239,6 +239,7 @@ NS0 = FETCH + DECODE·(ITYPE + JR) + ADDR + EXEC_R + EXEC_I
 6. **CLR and MOVZ use existing ALU operations.** CLR is encoded with Rs = Rt = R0, so 0 AND 0 gives 0. MOVZ computes A + B: when the condition holds, B is 0 and the result is A. `RegWrite` is then equal to `BZero`.
 7. **SWAP reads first and writes later.** MEM_READ saves the memory word in MDR. SWAP_WB writes B (the old register) to memory and MDR to the register at the same clock edge. Because both old values are already in B and MDR, it also works when Rt and Rs are the same register. The ALU settings of ADDR are kept in MEM_READ so that ALUOut still holds the address.
 8. **All signals default to 0.** A state sets only what it needs, so no register or memory is written by accident and no latch is created.
+9. **`reset` also blocks a store.** `dmem` has no reset input. Without the gate `MemWrite` AND NOT `reset` in `cpu.v`, a store that is in its memory cycle would still write at the reset edge. The pipelined CPU has the same gate in `pipe_cpu.v`.
 
 # Part 2: Pipelined processor (bonus)
 
@@ -384,11 +385,11 @@ Run all tests with `.\core_test\run_tests.ps1`. Every log starts with the comman
 |---|---|---|
 | `multi_lint` | Verilator lint, all warnings on | PASS |
 | `multi_control` | control equations against `control.v` | PASS (416 state/input combinations, 22 equations each) |
-| `multi_core` | directed programs on the multi-cycle CPU | PASS (998 checks) |
+| `multi_core` | directed programs on the multi-cycle CPU | PASS (1204 checks) |
 | `multi_random` | random programs against an instruction-set model | PASS 100 random programs, 120000 instructions, CPI 3.77 |
 | `pipe_lint` | Verilator lint, all warnings on | PASS |
 | `pipe_logic` | control and hazard equations against the RTL | PASS (262208 input combinations) |
-| `pipe_core` | the same directed programs on the pipelined CPU | PASS (638 checks) |
+| `pipe_core` | the same directed programs on the pipelined CPU | PASS (844 checks) |
 | `pipe_hazard` | stages, stalls and cancelled instructions in every cycle | PASS (6 hazard programs) |
 | `pipe_random` | the same random programs on the pipelined CPU | PASS 100 random programs, 120000 instructions, CPI 1.52 |
 
@@ -405,11 +406,12 @@ The random programs fill the whole instruction memory. An independent model in `
 | `encoding` | the five encoding examples of Section 4.4 of the specification, as raw words |
 | `offset_limits` (in `tb_core.v`) | offsets +1023, -1024, +15 and -16 |
 | `unused_opcodes` | the ten undefined opcodes change nothing |
+| `reset` (in `tb_core.v`) | reset after 0 to 25 cycles of a program with SW and SWAP: no store at the reset edge, and a correct restart |
 | `hazard_*` | six programs: forwarding, load-use, branch, jump, MOVZ and SWAP |
 
 On the multi-cycle CPU the testbench checks the register result, the next PC and the cycle count of every executed instruction. On the pipelined CPU it checks the register results and the final memory, and `tb_hazard` checks the cycles. The expected value of each instruction is written next to it in the `.asm` file.
 
-**Fault check** (run separately with `python core_test/fault_check.py`). It puts one fault at a time into a copy of the RTL. The tests detected 47 of 47 faults (`results/fault_check.log`), so they do fail when the design is wrong.
+**Fault check** (run separately with `python core_test/fault_check.py`). It puts one fault at a time into a copy of the RTL. The tests detected 51 of 51 faults (`results/fault_check.log`), so they do fail when the design is wrong.
 
 **Instructions verified on both CPUs with the temporary modules:** ADD, SUB, AND, OR, XOR, NOR, SLL, SRL, CLR, JR, MOVZ, ADDI, ANDI, ORI, LW, LB, SW, SWAP, BEQ, BNE, J, JAL (22 of 22).
 

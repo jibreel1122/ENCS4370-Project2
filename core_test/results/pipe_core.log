@@ -209,5 +209,7 @@ Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = tempo
   JAL  -1024           R7=0410
   BNE  -16             R1=0001
   ADDI R2,R0,2         R2=0002
-RESULT: PASS  (638 checks)
-core_test/tb_core.v:362: $finish called at 3196000 (1ps)
+--- reset
+  reset applied after 0 to 25 cycles
+RESULT: PASS  (844 checks)
+core_test/tb_core.v:388: $finish called at 17346000 (1ps)

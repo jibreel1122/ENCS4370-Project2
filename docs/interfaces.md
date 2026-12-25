@@ -88,7 +88,7 @@ Names must match exactly, including upper and lower case.
 | `DataIn` | in | 16 | Write data, stored on the rising edge |
 | `DataOut` | out | 16 | `mem[Address]`, combinational |
 
-- Storage array name and depth: `reg [15:0] mem [0:65535]`. All words start at `16'h0000`. `reset` does not clear it.
+- Storage array name and depth: `reg [15:0] mem [0:65535]`. All words start at `16'h0000`. `reset` does not clear it, and the CPU never writes to it while `reset` is 1.
 - `DataOut` shows the **old** word until the clock edge. The pipelined SWAP reads and writes the same word in one cycle and depends on this.
 
 ### `cpu` - Jibreel (`rtl/cpu.v`), the multi-cycle processor with its memories

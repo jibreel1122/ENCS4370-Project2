@@ -30,6 +30,8 @@ M+=[('rtl/pipeline/pipe_datapath.v',a,b) for a,b in [
  (" && !(IDEX_Movz && IDEX_B != 16'd0)",""),("EXMEM_RegWrite <= EX_RegWrite; ","EXMEM_RegWrite <= IDEX_RegWrite; "),("else if (!Stall) PC <= NextPC","else PC <= NextPC"),
  ("if (reset || Stall || Kill2)","if (reset || Kill2)"),("if (reset || Stall || Kill2)","if (reset || Stall)"),("IDEX_Link ? IDEX_NPC","IDEX_Link ? IDEX_BTA"),("assign Target = IFID_PC + Imm","assign Target = IFID_NPC + Imm"),
  ("2'd2:    A = MEM_Data","2'd2:    A = EXMEM_Result"),("2'd2:    NextPC = IDEX_A","2'd2:    NextPC = BusA"),("end else if (!Stall) begin\n            IFID_PC","end else begin\n            IFID_PC")]]
+M+=[(f,a,b) for f,w,ad in (('rtl/cpu.v','MemWrite','ALUOut'),('rtl/pipeline/pipe_cpu.v','MEM_MemWrite','DataAddress')) for a,b in [
+ (f"({w} & ~reset)",f"({w})"),(f"({w} & ~reset)",f"({w} & ~reset & ({ad} != 16'hFFFF))")]]
 env=dict(os.environ)
 def run(cmd,cwd): return subprocess.run(cmd,cwd=cwd,capture_output=True,text=True,env=env,timeout=60).stdout
 def one(k):
@@ -46,7 +48,7 @@ def one(k):
     if 'RESULT: PASS' not in run([sys.executable,'core_test/random_check.py','t.vvp','pipe' if pipe else 'multi','12','1200'],d): hits.append('random')
     shutil.rmtree(d,ignore_errors=True)
     return k,f,b.split('\n')[0][:60],hits
-with ThreadPoolExecutor(6) as ex: res=list(ex.map(one,range(len(M))))
+with ThreadPoolExecutor(8) as ex: res=list(ex.map(one,range(len(M))))
 shutil.rmtree(work, ignore_errors=True)
 missed = 0
 for k, f, b, h in res:

@@ -12,7 +12,8 @@ module tb_core;
     reg         clk, reset;
     wire [15:0] PCOut;
     wire        InstrDone;
-    integer     errors, checks, cycles, i;
+    integer     errors, checks, cycles, i, n;
+    reg [15:0]  before1, before2;
     reg [8*16-1:0] program_name;
 
 `ifdef PIPELINE
@@ -349,13 +350,38 @@ module tb_core;
         step("BNE  -16",        1, 16'h0001, 16'hFFFF, 3);
         step("ADDI R2,R0,2",    2, 16'h0002,    0, 4);
 
-        // Reset in the middle of a program ----------------------------------------
-        program_name = "reset";
-        repeat (3) @(posedge clk);
-        #1 reset = 1;
-        @(posedge clk); #1;
-        check("PC after reset", PCOut, 16'd0);
-        check("R1 after reset", dut.u_datapath.u_reg_file.regs[1], 16'd0);
+        // Reset in every cycle of a program with stores: the reset edge clears the registers and
+        // writes nothing to memory, and the program then runs correctly from address 0 -----------
+        prepare("reset");
+        dut.u_imem.mem[0] = 16'h8E08;                  // 0: ADDI R6,R0,8
+        dut.u_imem.mem[1] = 16'h8D03;                  // 1: ADDI R5,R0,3
+        dut.u_imem.mem[2] = 16'h1E1F;                  // 2: SW   R6,-1(R0)   mem[FFFF] = 8
+        dut.u_imem.mem[3] = 16'hDD1F;                  // 3: SWAP R5,-1(R0)   R5 = 8, mem[FFFF] = 3
+        dut.u_imem.mem[4] = 16'h1D02;                  // 4: SW   R5,2(R0)    mem[2] = 8
+        dut.u_imem.mem[5] = 16'hC800;                  // 5: J    0
+        $display("--- reset");
+        for (n = 0; n < 26; n = n + 1) begin
+            dut.u_dmem.mem[16'hFFFF] = 16'hAAAA;   dut.u_dmem.mem[2] = 16'hBBBB;
+            reset = 0;
+            repeat (n) @(posedge clk);
+            #1 reset = 1;
+            before1 = dut.u_dmem.mem[16'hFFFF];    before2 = dut.u_dmem.mem[2];
+            @(posedge clk); #1;
+            check("mem[FFFF] at reset", dut.u_dmem.mem[16'hFFFF], before1);
+            check("mem[2] at reset", dut.u_dmem.mem[2], before2);
+            check("PC after reset", PCOut, 16'd0);
+            check("R5 after reset", dut.u_datapath.u_reg_file.regs[5], 16'd0);
+            check("R6 after reset", dut.u_datapath.u_reg_file.regs[6], 16'd0);
+            reset = 0;
+            repeat (40) @(posedge clk);
+            #1;
+            check("mem[FFFF] after restart", dut.u_dmem.mem[16'hFFFF], 16'h0003);
+            check("mem[2] after restart", dut.u_dmem.mem[2], 16'h0008);
+            check("R5 after restart", dut.u_datapath.u_reg_file.regs[5], 16'h0008);
+            reset = 1;
+            @(posedge clk); #1;
+        end
+        $display("  reset applied after 0 to 25 cycles");
 
         if (errors == 0) $display("RESULT: PASS  (%0d checks)", checks);
         else             $display("RESULT: FAIL  (%0d of %0d checks failed)", errors, checks);

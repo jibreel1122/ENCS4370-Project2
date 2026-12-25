@@ -61,6 +61,7 @@ module pipe_cpu (
 
     imem u_imem (.Address(PC), .Instruction(Instruction));
 
-    dmem u_dmem (.clk(clk), .MemWrite(MEM_MemWrite),
+    // dmem has no reset input, so a store is blocked here while reset is 1
+    dmem u_dmem (.clk(clk), .MemWrite(MEM_MemWrite & ~reset),
                  .Address(DataAddress), .DataIn(StoreData), .DataOut(MemData));
 endmodule
