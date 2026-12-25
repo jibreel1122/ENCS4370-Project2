@@ -1,0 +1,49 @@
+control.v         ALUSrcB = 2'd2;                                   -> ALUSrcB = 2'd1;                               tb_control, tb_core, random
+control.v         ExtOp = 2'd2;                                     -> ExtOp = 2'd1;                                 tb_control, tb_core, random
+control.v         PCSource = 2'd1; // PC <- PC + 1                  -> PCSource = 2'd0; // PC <- PC + 1              tb_control, tb_core, random
+control.v         RegDst = 1'b1;                                    -> RegDst = 1'b0;                                tb_control, tb_core, random
+control.v         ADDR, MEM_READ: begin                             -> ADDR: begin                                   tb_control, tb_core, random
+control.v         (Opcode == `OP_LB) ? 2'd2 : 2'd1                  -> 2'd1                                          tb_control, tb_core, random
+control.v         (Opcode == `OP_MOVZ) ? BZero : 1'b1               -> 1'b1                                          tb_control, tb_core, random
+control.v         ? SWAP_WB : LOAD_WB                               -> ? LOAD_WB : LOAD_WB                           tb_control, tb_core, random
+control.v         (Opcode == `OP_BEQ) ? Zero : ~Zero                -> 1'b1                                          tb_control, tb_core, random
+control.v         `OP_CLR: ALUOp = `ALU_AND;                        -> `OP_CLR: ALUOp = `ALU_NOR;                    tb_control, tb_core, random
+control.v         default: ExtOp = 2'd1;                            -> default: ExtOp = 2'd0;                        tb_control, tb_core, random
+control.v         (Opcode == `OP_SW) || (Opcode == `OP_SWAP) ||     -> (Opcode == `OP_SW) ||                         tb_control, tb_core, random
+control.v         JR_PC: begin                                      -> JR_PC: begin                                  tb_control, tb_core, random
+datapath.v        RegDst ? 3'd7                                     -> RegDst ? 3'd6                                 tb_core, random
+datapath.v        if (IRWrite) IR                                   -> IR                                            tb_core, random
+datapath.v        assign BZero = (B ==                              -> assign BZero = (A ==                          tb_core, random
+datapath.v        MDR[7:0]                                          -> MDR[15:8]                                     tb_core, random
+pipe_control.v    assign UsesRt = RType || MemWrite || Branch;      -> assign UsesRt = 1'b1;                         tb_pipe_logic, tb_hazard, random
+pipe_control.v    assign UsesRt = RType || MemWrite || Branch;      -> assign UsesRt = RType || Branch;              tb_pipe_logic, tb_core, tb_hazard, random
+pipe_control.v    || Branch || Jr;                                  -> || Branch;                                    tb_pipe_logic, tb_hazard
+pipe_control.v    assign MemRead = LW || LB || SWAP;                -> assign MemRead = LW || LB || SW || SWAP;      tb_pipe_logic, tb_core, tb_hazard, random
+pipe_control.v    MemRead || Link;                                  -> MemRead;                                      tb_pipe_logic, tb_core, tb_hazard, random
+pipe_control.v    assign RegDst = Link;                             -> assign RegDst = 1'b0;                         tb_pipe_logic, tb_core, tb_hazard, random
+pipe_control.v    (ANDI || ORI) ? 2'd0                              -> (ANDI) ? 2'd0                                 tb_pipe_logic, tb_core, random
+pipe_control.v    LB ? 2'd2                                         -> LB ? 2'd1                                     tb_pipe_logic, tb_core, random
+pipe_control.v    assign RBSrc = MemWrite || Branch;                -> assign RBSrc = MemWrite;                      tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     EX_RW == RA && RA != 3'd0) ForwardA = 2'd1        -> EX_RW == RA) ForwardA = 2'd1                  tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     WB_RW == RB && RB != 3'd0) ForwardB = 2'd3        -> WB_RW == RB && 1'b0) ForwardB = 2'd3          tb_pipe_logic, tb_core, random
+pipe_hazard.v     MEM_RW == RA && RA != 3'd0) ForwardA = 2'd2       -> MEM_RW == RA && 1'b0) ForwardA = 2'd2         tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     MEM_RW == RB && RB != 3'd0) ForwardB = 2'd2       -> MEM_RW == RB) ForwardB = 2'd2                 tb_pipe_logic, tb_core, random
+pipe_hazard.v     WB_RW == RA && RA != 3'd0) ForwardA = 2'd3        -> WB_RW == RA) ForwardA = 2'd3                  tb_pipe_logic, tb_core, random
+pipe_hazard.v     EX_MemRead && (                                   -> 1'b0 && (                                     tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     (UsesRs && ForwardA == 2'd1) ||                   -> (ForwardA == 2'd1) ||                         tb_pipe_logic, random
+pipe_hazard.v     assign Kill1 = Kill2 || Jump;                     -> assign Kill1 = Kill2;                         tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     assign Kill2 = Taken || EX_Jr;                    -> assign Kill2 = Taken;                         tb_pipe_logic, tb_core, tb_hazard, random
+pipe_hazard.v     (EX_Bne && !EX_Zero)                              -> (EX_Bne)                                      tb_pipe_logic, tb_core, random
+pipe_hazard.v     if (Taken) PCSrc = 2'd3;                          -> if (Jump) PCSrc = 2'd1;                       tb_pipe_logic, tb_core, tb_hazard, random
+pipe_datapath.v   && !(IDEX_Movz && IDEX_B != 16'd0)                ->                                               tb_core, random
+pipe_datapath.v   EXMEM_RegWrite <= EX_RegWrite;                    -> EXMEM_RegWrite <= IDEX_RegWrite;              tb_core, random
+pipe_datapath.v   else if (!Stall) PC <= NextPC                     -> else PC <= NextPC                             tb_core, tb_hazard, random
+pipe_datapath.v   if (reset || Stall || Kill2)                      -> if (reset || Kill2)                           tb_core, tb_hazard, random
+pipe_datapath.v   if (reset || Stall || Kill2)                      -> if (reset || Stall)                           tb_core, tb_hazard, random
+pipe_datapath.v   IDEX_Link ? IDEX_NPC                              -> IDEX_Link ? IDEX_BTA                          tb_core, tb_hazard, random
+pipe_datapath.v   assign Target = IFID_PC + Imm                     -> assign Target = IFID_NPC + Imm                tb_core, tb_hazard, random
+pipe_datapath.v   2'd2: A = MEM_Data                                -> 2'd2: A = EXMEM_Result                        tb_core, tb_hazard, random
+pipe_datapath.v   2'd2: NextPC = IDEX_A                             -> 2'd2: NextPC = BusA                           tb_core, tb_hazard, random
+pipe_datapath.v   end else if (!Stall) begin                        -> end else begin                                tb_core, tb_hazard, random
+47 faults, 47 detected
+RESULT: PASS

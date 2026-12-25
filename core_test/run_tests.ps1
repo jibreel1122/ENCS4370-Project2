@@ -45,6 +45,7 @@ Invoke-Test 'multi_random'  "$(Build 'tb_trace' '' $multi) && python core_test/r
 if (Test-Path rtl/pipeline/pipe_cpu.v) {
     $d = '-DPIPELINE'
     Invoke-Test 'pipe_lint'   "$lint --top-module pipe_cpu $($pipe -join ' ') && echo RESULT: PASS" 'RESULT: PASS'
+    Invoke-Test 'pipe_logic'  "$(Build 'tb_pipe_logic' $d 'rtl/pipeline/pipe_control.v rtl/pipeline/pipe_hazard.v') && vvp -n build/tb_pipe_logic$d.vvp" 'RESULT: PASS'
     Invoke-Test 'pipe_core'   "$(Build 'tb_core' $d $pipe) && vvp -n build/tb_core$d.vvp" 'RESULT: PASS'
     Invoke-Test 'pipe_hazard' "$(Build 'tb_hazard' $d $pipe) && vvp -n build/tb_hazard$d.vvp" 'RESULT: PASS'
     Invoke-Test 'pipe_random' "$(Build 'tb_trace' $d $pipe) && python core_test/random_check.py build/tb_trace$d.vvp pipe" 'RESULT: PASS'

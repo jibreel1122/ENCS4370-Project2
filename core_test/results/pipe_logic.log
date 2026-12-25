@@ -1,0 +1,38 @@
+Command: iverilog -g2001 -Wall -Wno-timescale -DPIPELINE -I rtl -s tb_pipe_logic -o build/tb_pipe_logic-DPIPELINE.vvp core_test/tb_pipe_logic.v rtl/pipeline/pipe_control.v rtl/pipeline/pipe_hazard.v && vvp -n build/tb_pipe_logic-DPIPELINE.vvp
+Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = temporary stand-in, imem = temporary stand-in, dmem = temporary stand-in
+
+Opcode RBSrc RegDst ExtOp Jump UsesRs UsesRt ALUSrc ALUOp Link Beq Bne Jr Movz MemRead MemWrite MemtoReg RegWrite
+   0     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+   1     0      1      2     1     0      0      0      0     1    0   0   0   0      0       0        0        1
+   2     0      0      1     0     1      1      0      4     0    0   0   0   0      0       0        0        1
+   3     1      0      1     0     1      1      1      0     0    0   0   0   0      0       1        0        0
+   4     0      0      1     0     1      1      0      0     0    0   0   0   1      0       0        0        1
+   5     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+   6     0      0      1     0     1      1      0      1     0    0   0   0   0      0       0        0        1
+   7     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+   8     0      0      0     0     1      0      1      2     0    0   0   0   0      0       0        0        1
+   9     0      0      1     0     1      1      0      6     0    0   0   0   0      0       0        0        1
+  10     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  11     0      0      1     0     1      0      1      0     0    0   0   0   0      1       0        1        1
+  12     1      0      1     0     1      1      0      1     0    1   0   0   0      0       0        0        0
+  13     0      0      1     0     1      1      0      0     0    0   0   0   0      0       0        0        1
+  14     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  15     0      0      1     0     1      1      0      2     0    0   0   0   0      0       0        0        1
+  16     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  17     0      0      1     0     1      0      1      0     0    0   0   0   0      0       0        0        1
+  18     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  19     0      0      1     0     1      1      0      2     0    0   0   0   0      0       0        0        1
+  20     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  21     0      0      1     0     1      0      1      0     0    0   0   0   0      1       0        2        1
+  22     0      0      1     0     1      1      0      7     0    0   0   0   0      0       0        0        1
+  23     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  24     0      0      1     0     1      1      0      3     0    0   0   0   0      0       0        0        1
+  25     0      0      2     1     0      0      0      0     0    0   0   0   0      0       0        0        0
+  26     0      0      0     0     1      0      1      3     0    0   0   0   0      0       0        0        1
+  27     1      0      1     0     1      1      1      0     0    0   0   0   0      1       1        1        1
+  28     0      0      1     0     1      1      0      5     0    0   0   0   0      0       0        0        1
+  29     0      0      1     0     0      0      0      0     0    0   0   0   0      0       0        0        0
+  30     0      0      1     0     1      0      0      0     0    0   0   1   0      0       0        0        0
+  31     1      0      1     0     1      1      0      1     0    0   1   0   0      0       0        0        0
+RESULT: PASS  (262208 input combinations)
+core_test/tb_pipe_logic.v:116: $finish called at 262208000 (1ps)
