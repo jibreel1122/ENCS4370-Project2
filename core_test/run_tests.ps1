@@ -5,7 +5,16 @@
 # core_test/temp_modules. Each log says which ones were used.
 param([string]$Only = '*')
 $root = Split-Path $PSScriptRoot
-. (Join-Path $root 'tools\env.ps1')
+
+# Icarus Verilog and Verilator come from the OSS CAD Suite. Set OSS_CAD_SUITE if it is in another folder.
+if (-not $env:OSS_CAD_SUITE) { $env:OSS_CAD_SUITE = Join-Path $env:USERPROFILE 'oss-cad-suite' }
+if (-not (Test-Path "$env:OSS_CAD_SUITE\environment.ps1")) { throw "OSS CAD Suite not found at $env:OSS_CAD_SUITE" }
+if (($env:PATH -split ';') -notcontains "$env:OSS_CAD_SUITE\bin") {
+    $env:YOSYSHQ_ROOT = $env:OSS_CAD_SUITE
+    . "$env:OSS_CAD_SUITE\environment.ps1"
+}
+$env:VERILATOR_ROOT = "$env:OSS_CAD_SUITE\share\verilator".Replace('\', '/')     # wrong by default on Windows
+
 Push-Location $root
 New-Item -ItemType Directory -Force build, core_test/results | Out-Null
 $failed = @()

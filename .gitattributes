@@ -2,8 +2,7 @@
 *.v      text
 *.vh     text
 *.asm    text
-*.hex    text eol=lf
-*.mem    text eol=lf
+*.bin    text eol=lf
 *.pdf    binary
 *.docx   binary
 *.png    binary

@@ -2,32 +2,31 @@
 
 Fall 2026/2027. Required: multi-cycle processor. Bonus: five-stage pipelined processor.
 
-| Folder | Contents | Owner |
-|---|---|---|
-| `rtl/` | `cpu.v`, `control.v`, `datapath.v`, `isa.vh` | Jibreel |
-| `rtl/pipeline/` | pipelined CPU (bonus) | Jibreel |
-| `rtl/` (not delivered yet) | `alu.v`, `reg_file.v`, `extend.v` | Sadeel |
-| `rtl/` (not delivered yet) | `imem.v`, `dmem.v` | Waleed |
-| `docs/interfaces.md` | ports and rules that all modules follow | Jibreel |
-| `docs/design.md` | design document of the CPU core | Jibreel |
-| `docs/diagrams/` | draw.io sources and exported images | Jibreel |
-| `docs/waveforms/` | Active-HDL waveform images of the core tests | Jibreel |
-| `docs/discussion_notes.md` | questions and short answers for the discussion | Jibreel |
-| `core_test/` | tests of the CPU core, with logs in `results/` | Jibreel |
-| `tools/` | sets up and checks the simulation tools | |
+| Path | Contents |
+|---|---|
+| `rtl/` | multi-cycle CPU: `cpu.v`, `control.v`, `datapath.v`, `isa.vh`. The modules of Sadeel and Waleed also go here |
+| `rtl/pipeline/` | pipelined CPU (bonus) |
+| `docs/interfaces.md` | ports and rules that all modules follow. **Sadeel and Waleed: start here** |
+| `docs/design.docx` | design and verification of the CPU core, for the final report |
+| `docs/diagrams/` | editable draw.io diagrams. After a change, export the diagram and replace the picture in `design.docx` |
+| `docs/discussion_notes.md` | questions and short answers for the discussion |
+| `core_test/` | tests of the CPU core |
 
 ## Status
 
-The CPU core (both versions) is finished and tested with **temporary stand-ins** for the five missing modules (`core_test/temp_modules`). The core tests pass in Icarus Verilog and in Active-HDL 17 Student Edition. The final integration and regression are **not done**.
+The CPU core (both versions) is finished and tested in Active-HDL 17 and Icarus Verilog with **temporary stand-ins** for the five missing modules. The final integration and regression are **not done**.
 
 Still needed for the submission:
 
-- `alu.v`, `reg_file.v`, `extend.v` with their testbenches and report part (Sadeel)
-- `imem.v`, `dmem.v`, `tb_mem.v`, `tb_cpu.v`, final programs, expected outputs, coverage checklist and waveforms (Waleed)
-- the final regression with these files, in Icarus Verilog and in Active-HDL
-- the final report (Sections 7.1 and 7.2) with the actual contribution of each member, and the ZIP file
+| Owner | Files |
+|---|---|
+| Sadeel | `rtl/alu.v`, `rtl/reg_file.v`, `rtl/extend.v`, their testbenches and report part |
+| Waleed | `rtl/imem.v`, `rtl/dmem.v`, `tb_mem.v`, `tb_cpu.v`, final programs (`.asm` and `.bin`), expected outputs, coverage checklist, waveforms and report part |
+| Jibreel, after these | final regression, final report with the contribution of each member, ZIP file |
 
-## Run the core tests
+`core_test/temp_modules/` is not part of the submission. Delete it when all five real modules are in `rtl/`.
+
+## Tests of the CPU core
 
 In PowerShell, from the project folder:
 
@@ -35,6 +34,27 @@ In PowerShell, from the project folder:
 .\core_test\run_tests.ps1
 ```
 
-When a teammate's file is added to `rtl/`, the script uses it instead of the stand-in. The start of the output and of every log shows which modules were used.
+This runs all tests in Icarus Verilog and writes the logs to `core_test/results`. A real module in `rtl/` is used instead of its stand-in as soon as it exists; the start of every log shows which ones were used.
 
-To run the tests in Active-HDL and see the waveforms, follow `core_test/activehdl/README.md`.
+For Active-HDL, close the program first, then run the line below and press OK on the message about educational use. It uses the real modules when all five are there.
+
+```powershell
+.\core_test\activehdl\run.ps1
+```
+
+When the console shows `MACRO FINISHED`, save the log and compare it with the Icarus logs:
+
+```powershell
+python core_test/activehdl/save_log.py
+```
+
+To see the waveforms, use `run.ps1 waves_multi` or `run.ps1 waves_pipe`. The second time range is written at the end of each macro (Waveform > Zoom Range). The warning `ELBREAD_0049` is harmless: the design files contain no delays.
+
+| File in `core_test/` | Purpose |
+|---|---|
+| `tb_control.v` | compares the Boolean equations with `control.v` for every opcode, state and flag value |
+| `tb_core.v` | directed programs on both CPUs: registers, memory, PC, cycle counts and reset |
+| `tb_hazard.v` | pipeline: stage of every instruction in every cycle, stalls and cancelled instructions |
+| `tb_pipe_logic.v` | pipeline: compares the control and hazard equations with the RTL |
+| `tb_trace.v`, `random_check.py` | random programs compared with a model written from the specification |
+| `programs/`, `asm.py` | test programs (`.asm`), machine code (`.bin`) and the small assembler that converts them |
