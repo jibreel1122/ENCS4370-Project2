@@ -238,6 +238,103 @@ module tb_core;
         for (i = 0; i < 256; i = i + 1)
             check("untouched memory", dut.u_dmem.mem[i], 16'd0);
 
+        // Hazard programs. On the multi-cycle CPU there are no hazards, so the same results are
+        // expected; tb_hazard.v checks the stalls and flushes of the pipeline. ------------------
+        prepare("hazard_forward");
+        $readmemb({`DIR, "hazard_forward.bin"}, dut.u_imem.mem, 0, 14);
+        start;
+        step("ADDI R1,R0,5",    1, 16'h0005,  1, 4);
+        step("ADD  R2,R1,R1",   2, 16'h000A,  2, 4);
+        step("ADD  R3,R1,R2",   3, 16'h000F,  3, 4);
+        step("ADD  R4,R1,R2",   4, 16'h000F,  4, 4);
+        step("ADD  R5,R1,R3",   5, 16'h0014,  5, 4);
+        step("ADDI R1,R0,1",    1, 16'h0001,  6, 4);
+        step("ADDI R1,R1,2",    1, 16'h0003,  7, 4);
+        step("ADDI R1,R1,3",    1, 16'h0006,  8, 4);
+        step("SUB  R6,R1,R5",   6, 16'hFFF2,  9, 4);
+        step("ADDI R0,R0,7",    0, 16'h0000, 10, 4);
+        step("ADD  R5,R0,R0",   5, 16'h0000, 11, 4);
+        step("ADDI R2,R0,12",   2, 16'h000C, 12, 4);
+        step("SW   R2,3(R0)",   2, 16'h000C, 13, 4);   check_mem(3,  16'h000C);
+        step("SW   R2,1(R2)",   2, 16'h000C, 14, 4);   check_mem(13, 16'h000C);
+
+        prepare("hazard_load_use");
+        $readmemb({`DIR, "hazard_load_use.bin"}, dut.u_imem.mem, 0, 18);
+        dut.u_dmem.mem[3] = 16'h0012;   dut.u_dmem.mem[4] = 16'h0080;   dut.u_dmem.mem[6] = 16'h0002;
+        start;
+        step("LW   R1,3(R0)",   1, 16'h0012,  1, 5);
+        step("ADD  R2,R1,R1",   2, 16'h0024,  2, 4);
+        step("LW   R3,3(R0)",   3, 16'h0012,  3, 5);
+        step("ADDI R4,R0,1",    4, 16'h0001,  4, 4);
+        step("ADD  R5,R3,R4",   5, 16'h0013,  5, 4);
+        step("LB   R6,4(R0)",   6, 16'hFF80,  6, 5);
+        step("SW   R6,5(R0)",   6, 16'hFF80,  7, 4);   check_mem(5, 16'hFF80);
+        step("SWAP R2,3(R0)",   2, 16'h0012,  8, 5);   check_mem(3, 16'h0024);
+        step("ADD  R7,R0,R2",   7, 16'h0012,  9, 4);
+        step("LW   R1,6(R0)",   1, 16'h0002, 10, 5);
+        step("LW   R1,1(R1)",   1, 16'h0024, 11, 5);
+        step("BEQ  not taken",  1, 16'h0024, 12, 3);
+        step("LW   R2,3(R0)",   2, 16'h0024, 13, 5);
+        step("ADDI R4,R0,8",    4, 16'h0008, 14, 4);
+        step("LW   R0,3(R0)",   0, 16'h0000, 15, 5);
+        step("ADD  R3,R0,R0",   3, 16'h0000, 16, 4);
+
+        prepare("hazard_branch");
+        $readmemb({`DIR, "hazard_branch.bin"}, dut.u_imem.mem, 0, 20);
+        dut.u_dmem.mem[10] = 16'd18;
+        start;
+        step("ADDI R1,R0,1",    1, 16'h0001,  1, 4);
+        step("ADDI R2,R0,1",    2, 16'h0001,  2, 4);
+        step("BEQ  taken",      6, 16'h0000,  5, 3);
+        step("ADDI R1,R1,1",    1, 16'h0002,  6, 4);
+        step("BNE  taken",      6, 16'h0000,  9, 3);
+        step("BEQ  not taken",  7, 16'h0000, 10, 3);
+        step("ADDI R3,R0,3",    3, 16'h0003, 11, 4);
+        step("ADDI R4,R0,15",   4, 16'h000F, 12, 4);
+        step("JR   R4",         1, 16'h0002, 15, 3);
+        step("LW   R5,10(R0)",  5, 16'h0012, 16, 5);
+        step("JR   R5",         6, 16'h0000, 18, 3);
+        step("J    0",          6, 16'h0000, 18, 2);   check_mem(9, 16'h0000);
+
+        prepare("hazard_jump");
+        $readmemb({`DIR, "hazard_jump.bin"}, dut.u_imem.mem, 0, 8);
+        start;
+        step("J    a",          6, 16'h0000,  2, 2);
+        step("JAL  sub",        7, 16'h0003,  5, 2);
+        step("JR   R7",         7, 16'h0003,  3, 3);
+        step("ADDI R1,R1,1",    1, 16'h0001,  4, 4);
+        step("J    end",        6, 16'h0000,  7, 2);
+        step("ADD  R2,R7,R7",   2, 16'h0006,  8, 4);
+        step("J    0",          6, 16'h0000,  8, 2);
+
+        prepare("hazard_movz");
+        $readmemb({`DIR, "hazard_movz.bin"}, dut.u_imem.mem, 0, 10);
+        start;
+        step("ADDI R1,R0,7",    1, 16'h0007,  1, 4);
+        step("ADDI R2,R0,9",    2, 16'h0009,  2, 4);
+        step("MOVZ true",       2, 16'h0007,  3, 4);
+        step("ADD  R3,R2,R0",   3, 16'h0007,  4, 4);
+        step("ADDI R2,R0,9",    2, 16'h0009,  5, 4);
+        step("MOVZ false",      2, 16'h0009,  6, 4);
+        step("ADD  R4,R2,R0",   4, 16'h0009,  7, 4);
+        step("ADD  R5,R2,R0",   5, 16'h0009,  8, 4);
+        step("ADDI R6,R0,0",    6, 16'h0000,  9, 4);
+        step("MOVZ true",       5, 16'h0007, 10, 4);
+
+        prepare("hazard_swap");
+        $readmemb({`DIR, "hazard_swap.bin"}, dut.u_imem.mem, 0, 9);
+        dut.u_dmem.mem[3] = 16'hAAAA;   dut.u_dmem.mem[4] = 16'hBBBB;   dut.u_dmem.mem[12] = 16'hCCCC;
+        start;
+        step("ADDI R1,R0,1",    1, 16'h0001,  1, 4);
+        step("SWAP R1,3(R0)",   1, 16'hAAAA,  2, 5);   check_mem(3, 16'h0001);
+        step("SWAP R1,4(R0)",   1, 16'hBBBB,  3, 5);   check_mem(4, 16'hAAAA);
+        step("LW   R2,4(R0)",   2, 16'hAAAA,  4, 5);
+        step("SW   R1,5(R0)",   1, 16'hBBBB,  5, 4);   check_mem(5, 16'hBBBB);
+        step("LW   R3,5(R0)",   3, 16'hBBBB,  6, 5);
+        step("ADDI R4,R0,10",   4, 16'h000A,  7, 4);
+        step("SWAP R4,2(R4)",   4, 16'hCCCC,  8, 5);   check_mem(12, 16'h000A);
+        step("ADD  R5,R4,R0",   5, 16'hCCCC,  9, 4);
+
         // Reset in the middle of a program ----------------------------------------
         program_name = "reset";
         repeat (3) @(posedge clk);

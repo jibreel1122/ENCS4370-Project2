@@ -119,5 +119,88 @@ Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = tempo
   unused opcode        R1=0009  PC=000a  cycles=2
   unused opcode        R1=0009  PC=000b  cycles=2
   ADDI R2,R1,1         R2=000a  PC=000c  cycles=4
-RESULT: PASS  (693 checks)
-core_test/tb_core.v:251: $finish called at 4156000 (1ps)
+--- hazard_forward
+  ADDI R1,R0,5         R1=0005  PC=0001  cycles=4
+  ADD  R2,R1,R1        R2=000a  PC=0002  cycles=4
+  ADD  R3,R1,R2        R3=000f  PC=0003  cycles=4
+  ADD  R4,R1,R2        R4=000f  PC=0004  cycles=4
+  ADD  R5,R1,R3        R5=0014  PC=0005  cycles=4
+  ADDI R1,R0,1         R1=0001  PC=0006  cycles=4
+  ADDI R1,R1,2         R1=0003  PC=0007  cycles=4
+  ADDI R1,R1,3         R1=0006  PC=0008  cycles=4
+  SUB  R6,R1,R5        R6=fff2  PC=0009  cycles=4
+  ADDI R0,R0,7         R0=0000  PC=000a  cycles=4
+  ADD  R5,R0,R0        R5=0000  PC=000b  cycles=4
+  ADDI R2,R0,12        R2=000c  PC=000c  cycles=4
+  SW   R2,3(R0)        R2=000c  PC=000d  cycles=4
+  mem[0003] = 000c
+  SW   R2,1(R2)        R2=000c  PC=000e  cycles=4
+  mem[000d] = 000c
+--- hazard_load_use
+  LW   R1,3(R0)        R1=0012  PC=0001  cycles=5
+  ADD  R2,R1,R1        R2=0024  PC=0002  cycles=4
+  LW   R3,3(R0)        R3=0012  PC=0003  cycles=5
+  ADDI R4,R0,1         R4=0001  PC=0004  cycles=4
+  ADD  R5,R3,R4        R5=0013  PC=0005  cycles=4
+  LB   R6,4(R0)        R6=ff80  PC=0006  cycles=5
+  SW   R6,5(R0)        R6=ff80  PC=0007  cycles=4
+  mem[0005] = ff80
+  SWAP R2,3(R0)        R2=0012  PC=0008  cycles=5
+  mem[0003] = 0024
+  ADD  R7,R0,R2        R7=0012  PC=0009  cycles=4
+  LW   R1,6(R0)        R1=0002  PC=000a  cycles=5
+  LW   R1,1(R1)        R1=0024  PC=000b  cycles=5
+  BEQ  not taken       R1=0024  PC=000c  cycles=3
+  LW   R2,3(R0)        R2=0024  PC=000d  cycles=5
+  ADDI R4,R0,8         R4=0008  PC=000e  cycles=4
+  LW   R0,3(R0)        R0=0000  PC=000f  cycles=5
+  ADD  R3,R0,R0        R3=0000  PC=0010  cycles=4
+--- hazard_branch
+  ADDI R1,R0,1         R1=0001  PC=0001  cycles=4
+  ADDI R2,R0,1         R2=0001  PC=0002  cycles=4
+  BEQ  taken           R6=0000  PC=0005  cycles=3
+  ADDI R1,R1,1         R1=0002  PC=0006  cycles=4
+  BNE  taken           R6=0000  PC=0009  cycles=3
+  BEQ  not taken       R7=0000  PC=000a  cycles=3
+  ADDI R3,R0,3         R3=0003  PC=000b  cycles=4
+  ADDI R4,R0,15        R4=000f  PC=000c  cycles=4
+  JR   R4              R1=0002  PC=000f  cycles=3
+  LW   R5,10(R0)       R5=0012  PC=0010  cycles=5
+  JR   R5              R6=0000  PC=0012  cycles=3
+  J    0               R6=0000  PC=0012  cycles=2
+  mem[0009] = 0000
+--- hazard_jump
+  J    a               R6=0000  PC=0002  cycles=2
+  JAL  sub             R7=0003  PC=0005  cycles=2
+  JR   R7              R7=0003  PC=0003  cycles=3
+  ADDI R1,R1,1         R1=0001  PC=0004  cycles=4
+  J    end             R6=0000  PC=0007  cycles=2
+  ADD  R2,R7,R7        R2=0006  PC=0008  cycles=4
+  J    0               R6=0000  PC=0008  cycles=2
+--- hazard_movz
+  ADDI R1,R0,7         R1=0007  PC=0001  cycles=4
+  ADDI R2,R0,9         R2=0009  PC=0002  cycles=4
+  MOVZ true            R2=0007  PC=0003  cycles=4
+  ADD  R3,R2,R0        R3=0007  PC=0004  cycles=4
+  ADDI R2,R0,9         R2=0009  PC=0005  cycles=4
+  MOVZ false           R2=0009  PC=0006  cycles=4
+  ADD  R4,R2,R0        R4=0009  PC=0007  cycles=4
+  ADD  R5,R2,R0        R5=0009  PC=0008  cycles=4
+  ADDI R6,R0,0         R6=0000  PC=0009  cycles=4
+  MOVZ true            R5=0007  PC=000a  cycles=4
+--- hazard_swap
+  ADDI R1,R0,1         R1=0001  PC=0001  cycles=4
+  SWAP R1,3(R0)        R1=aaaa  PC=0002  cycles=5
+  mem[0003] = 0001
+  SWAP R1,4(R0)        R1=bbbb  PC=0003  cycles=5
+  mem[0004] = aaaa
+  LW   R2,4(R0)        R2=aaaa  PC=0004  cycles=5
+  SW   R1,5(R0)        R1=bbbb  PC=0005  cycles=4
+  mem[0005] = bbbb
+  LW   R3,5(R0)        R3=bbbb  PC=0006  cycles=5
+  ADDI R4,R0,10        R4=000a  PC=0007  cycles=4
+  SWAP R4,2(R4)        R4=cccc  PC=0008  cycles=5
+  mem[000c] = 000a
+  ADD  R5,R4,R0        R5=cccc  PC=0009  cycles=4
+RESULT: PASS  (974 checks)
+core_test/tb_core.v:348: $finish called at 7026000 (1ps)

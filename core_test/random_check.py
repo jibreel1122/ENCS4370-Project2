@@ -1,6 +1,6 @@
 """Random cross-check of the CPU core against an independent instruction-set model.
 
-Usage:  python random_check.py SIMULATION.vvp multi|pipe [seeds] [instructions]
+Usage:  python random_check.py SIMULATION.vvp multi|pipe [programs] [instructions per program]
 
 Every seed fills the whole instruction memory with random instructions and the data memory with
 random words. The model below is written from the project specification, not from the Verilog.
@@ -25,10 +25,13 @@ def signed(value, bits):
 
 def random_word(rng):
     name = rng.choice(list(OPCODE) + ['LW', 'SWAP', 'MOVZ', 'BEQ', 'BNE'] + ['UNUSED'] * (rng.random() < 0.3))
+    if name == 'JR' and rng.random() < 0.8:                 # few JR: programs should not end in a loop
+        name = 'ADD'
     regs = [rng.randrange(8) for _ in range(3)]
     if rng.random() < 0.5:                                  # few registers: many hazards
         regs = [rng.randrange(3) for _ in range(3)]
     d, s, t = regs
+    forward = rng.random() < 0.85                           # most jumps and branches go forward
     if name == 'UNUSED':
         return rng.choice([c for c in range(32) if c not in NAMES]) << 11 | rng.randrange(2048)
     code = OPCODE[name] << 11
@@ -39,7 +42,9 @@ def random_word(rng):
     if name in ALU:
         return code | d << 8 | s << 5 | t << 2
     if name in ('J', 'JAL'):
-        return code | rng.randrange(2048)
+        return code | rng.randrange(1024 if forward else 2048)
+    if name in ('BEQ', 'BNE') and forward:
+        return code | d << 8 | s << 5 | rng.randrange(1, 16)
     return code | d << 8 | s << 5 | rng.randrange(32)
 
 
@@ -55,8 +60,10 @@ def model(program, data, count):
             r[n] = value & MASK
             regs.append((n, r[n]))
 
+    used = set()
     for _ in range(count):
         w = program[pc]
+        used.add(pc)
         name = NAMES.get(w >> 11, 'UNUSED')
         d, s, t = w >> 8 & 7, w >> 5 & 7, w >> 2 & 7        # d is Rd, or Rt of an I-type
         simm, zimm = signed(w & 31, 5), w & 31
@@ -110,6 +117,7 @@ def model(program, data, count):
         last_penalty = penalty
         pc = next_pc & MASK
         pcs.append(pc)
+    stats['different addresses'] += len(used)
     return regs, mems, pcs, multi_cycles, pipe_cycles - last_penalty, stats
 
 
@@ -146,8 +154,8 @@ def run_seed(simulation, kind, seed, count, folder):
 
 def main():
     simulation, kind = sys.argv[1:3]
-    seeds = int(sys.argv[3]) if len(sys.argv) > 3 else 40
-    count = int(sys.argv[4]) if len(sys.argv) > 4 else 3000
+    seeds = int(sys.argv[3]) if len(sys.argv) > 3 else 100
+    count = int(sys.argv[4]) if len(sys.argv) > 4 else 1200
     total, cycles, failed = Counter(), 0, 0
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(6) as pool:
         for seed, problems, stats, used in pool.map(

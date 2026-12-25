@@ -1,0 +1,142 @@
+Command: iverilog -g2001 -Wall -Wno-timescale -DPIPELINE -I rtl -s tb_hazard -o build/tb_hazard-DPIPELINE.vvp core_test/tb_hazard.v rtl/pipeline/pipe_control.v rtl/pipeline/pipe_cpu.v rtl/pipeline/pipe_datapath.v rtl/pipeline/pipe_hazard.v core_test/temp_modules/alu.v core_test/temp_modules/reg_file.v core_test/temp_modules/extend.v core_test/temp_modules/imem.v core_test/temp_modules/dmem.v && vvp -n build/tb_hazard-DPIPELINE.vvp
+Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = temporary stand-in, imem = temporary stand-in, dmem = temporary stand-in
+
+
+=== hazard_forward
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -    reg   -
+    3   2   1   0   -   -     EX  EX
+    4   3   2   1   0   -    MEM  EX
+    5   4   3   2   1   0     WB MEM
+    6   5   4   3   2   1    reg MEM
+    7   6   5   4   3   2    reg   -
+    8   7   6   5   4   3     EX   -
+    9   8   7   6   5   4     EX   -
+   10   9   8   7   6   5     EX reg
+   11  10   9   8   7   6    reg   -
+   12  11  10   9   8   7    reg reg
+   13  12  11  10   9   8    reg   -
+   14  13  12  11  10   9    reg  EX
+   15  14  13  12  11  10    MEM MEM
+   16  15  14  13  12  11      -   -   Kill1
+   17  14   -  14  13  12      -   -
+   18  15  14   -  14  13      -   -   Kill1
+14 instructions, 18 cycles, 0 stalls, 2 jumps in ID, 0 taken branches or JR in EX
+
+=== hazard_load_use
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -    reg   -
+    3   2   1   0   -   -     EX  EX   Stall
+    4   2   1   -   0   -    MEM MEM
+    5   3   2   1   -   0    reg   -
+    6   4   3   2   1   -    reg   -
+    7   5   4   3   2   1    MEM  EX
+    8   6   5   4   3   2    reg   -
+    9   7   6   5   4   3    reg  EX   Stall
+   10   7   6   -   5   4    reg MEM
+   11   8   7   6   -   5    reg reg
+   12   9   8   7   6   -    reg  EX   Stall
+   13   9   8   -   7   6    reg MEM
+   14  10   9   8   -   7    reg   -
+   15  11  10   9   8   -     EX   -   Stall
+   16  11  10   -   9   8    MEM   -
+   17  12  11  10   -   9    reg  EX   Stall
+   18  12  11   -  10   -    reg MEM
+   19  13  12  11   -  10    reg   -
+   20  14  13  12  11   -    reg   -
+   21  15  14  13  12  11    reg   -
+   22  16  15  14  13  12    reg reg
+   23  17  16  15  14  13      -   -   Kill1
+   24  16   -  16  15  14      -   -
+   25  17  16   -  16  15      -   -   Kill1
+16 instructions, 25 cycles, 5 stalls, 2 jumps in ID, 0 taken branches or JR in EX
+
+=== hazard_branch
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -    reg   -
+    3   2   1   0   -   -    reg   -
+    4   3   2   1   0   -     EX MEM
+    5   4   3   2   1   0    reg  WB   Kill1 Kill2
+    6   5   -   -   2   1      -   -
+    7   6   5   -   -   2    reg   -
+    8   7   6   5   -   -    reg  EX
+    9   8   7   6   5   -      -   -   Kill1 Kill2
+   10   9   -   -   6   5      -   -
+   11  10   9   -   -   6    reg reg
+   12  11  10   9   -   -    reg   -
+   13  12  11  10   9   -    reg   -
+   14  13  12  11  10   9     EX   -
+   15  14  13  12  11  10    reg reg   Kill1 Kill2
+   16  15   -   -  12  11      -   -
+   17  16  15   -   -  12    reg   -
+   18  17  16  15   -   -     EX   -   Stall
+   19  17  16   -  15   -    MEM   -
+   20  18  17  16   -  15    reg   -   Kill1 Kill2
+   21  18   -   -  16   -      -   -
+   22  19  18   -   -  16      -   -   Kill1
+   23  18   -  18   -   -      -   -
+   24  19  18   -  18   -      -   -   Kill1
+   25  18   -  18   -  18      -   -
+12 instructions, 25 cycles, 1 stalls, 2 jumps in ID, 4 taken branches or JR in EX
+
+=== hazard_jump
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -      -   -   Kill1
+    3   2   -   0   -   -      -   -
+    4   3   2   -   0   -      -   -   Kill1
+    5   5   -   2   -   0      -   -
+    6   6   5   -   2   -    MEM   -
+    7   7   6   5   -   2    reg   -   Kill1 Kill2
+    8   3   -   -   5   -      -   -
+    9   4   3   -   -   5    reg   -
+   10   5   4   3   -   -      -   -   Kill1
+   11   7   -   4   3   -      -   -
+   12   8   7   -   4   3    reg reg
+   13   9   8   7   -   4      -   -   Kill1
+   14   8   -   8   7   -      -   -
+   15   9   8   -   8   7      -   -   Kill1
+6 instructions, 15 cycles, 0 stalls, 5 jumps in ID, 1 taken branches or JR in EX
+
+=== hazard_movz
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -    reg   -
+    3   2   1   0   -   -    reg   -
+    4   3   2   1   0   -    MEM reg
+    5   4   3   2   1   0     EX reg
+    6   5   4   3   2   1    reg   -
+    7   6   5   4   3   2    reg reg
+    8   7   6   5   4   3    MEM reg
+    9   8   7   6   5   4     WB reg
+   10   9   8   7   6   5    reg   -
+   11  10   9   8   7   6    reg  EX
+   12  11  10   9   8   7      -   -   Kill1
+   13  10   -  10   9   8      -   -
+   14  11  10   -  10   9      -   -   Kill1
+10 instructions, 14 cycles, 0 stalls, 2 jumps in ID, 0 taken branches or JR in EX
+
+=== hazard_swap
+cycle  IF  ID  EX MEM  WB   operand A,B from
+    1   0   -   -   -   -      -   -
+    2   1   0   -   -   -    reg   -
+    3   2   1   0   -   -    reg  EX
+    4   3   2   1   0   -    reg  EX   Stall
+    5   3   2   -   1   0    reg MEM
+    6   4   3   2   -   1    reg   -
+    7   5   4   3   2   -    reg MEM
+    8   6   5   4   3   2    reg   -
+    9   7   6   5   4   3    reg   -
+   10   8   7   6   5   4     EX  EX
+   11   9   8   7   6   5     EX reg   Stall
+   12   9   8   -   7   6    MEM reg
+   13  10   9   8   -   7      -   -   Kill1
+   14   9   -   9   8   -      -   -
+   15  10   9   -   9   8      -   -   Kill1
+9 instructions, 15 cycles, 2 stalls, 2 jumps in ID, 0 taken branches or JR in EX
+
+RESULT: PASS  (6 hazard programs)
+core_test/tb_hazard.v:131: $finish called at 1296000 (1ps)

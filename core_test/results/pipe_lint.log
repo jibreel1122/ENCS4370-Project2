@@ -1,0 +1,7 @@
+Command: verilator_bin --lint-only -Wall -Irtl --top-module pipe_cpu rtl/pipeline/pipe_control.v rtl/pipeline/pipe_cpu.v rtl/pipeline/pipe_datapath.v rtl/pipeline/pipe_hazard.v core_test/temp_modules/alu.v core_test/temp_modules/reg_file.v core_test/temp_modules/extend.v core_test/temp_modules/imem.v core_test/temp_modules/dmem.v && echo RESULT: PASS
+Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = temporary stand-in, imem = temporary stand-in, dmem = temporary stand-in
+
+- V e r i l a t i o n   R e p o r t: Verilator 5.055 devel rev v5.054-690-g1465346c9 (mod)
+- Verilator: Built from 0.267 MB sources in 11 modules, into 0.069 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.031 s (elab=0.000, cvt=0.021, bld=0.000); cpu 0.000 s on 1 threads; allocated 16.395 MB
+RESULT: PASS

@@ -1,6 +1,6 @@
 Command: iverilog -g2001 -Wall -Wno-timescale  -I rtl -s tb_trace -o build/tb_trace.vvp core_test/tb_trace.v rtl/cpu.v rtl/control.v rtl/datapath.v core_test/temp_modules/alu.v core_test/temp_modules/reg_file.v core_test/temp_modules/extend.v core_test/temp_modules/imem.v core_test/temp_modules/dmem.v && python core_test/random_check.py build/tb_trace.vvp multi
 Modules: alu = temporary stand-in, reg_file = temporary stand-in, extend = temporary stand-in, imem = temporary stand-in, dmem = temporary stand-in
 
-40 random programs, 120000 instructions, CPI 3.70
-Executed: ADD 5379, ADDI 2826, AND 2898, ANDI 4487, BEQ 15463, BEQ not taken 1035, BEQ taken 14428, BNE 13081, BNE not taken 3934, BNE taken 9147, CLR 1945, J 1926, JAL 3341, JR 14427, LB 3322, LW 7393, MOVZ 6826, MOVZ not written 1120, MOVZ written 5706, NOR 1647, OR 3510, ORI 4585, SLL 3432, SRL 3163, SUB 2879, SW 4897, SWAP 9073, UNUSED 904, XOR 2596, load-use stall 2326
+100 random programs, 120000 instructions, CPI 3.77
+Executed: ADD 7030, ADDI 2834, AND 3744, ANDI 3471, BEQ 12609, BEQ not taken 4736, BEQ taken 7873, BNE 17791, BNE not taken 4052, BNE taken 13739, CLR 3392, J 2236, JAL 3434, JR 4476, LB 5835, LW 7727, MOVZ 7544, MOVZ not written 2713, MOVZ written 4831, NOR 3509, OR 3707, ORI 3514, SLL 3240, SRL 3916, SUB 3476, SW 4181, SWAP 7828, UNUSED 1095, XOR 3411, different addresses 12801, load-use stall 4539
 RESULT: PASS
